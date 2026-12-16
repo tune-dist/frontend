@@ -1,9 +1,4 @@
-import type {
-  BreakdownDimension,
-  DashboardTrendPeriod,
-  SupportedDspFilter,
-  TrendPeriod,
-} from "@/lib/api/analytics";
+import type { DashboardTrendPeriod } from "@/lib/api/analytics";
 
 export const queryKeys = {
   dashboard: {
@@ -18,17 +13,6 @@ export const queryKeys = {
       startDate: string,
       endDate: string,
     ) => ["dashboard", "streaming-trends", userId, period, startDate, endDate] as const,
-  },
-  analytics: {
-    trends: (
-      userId: string,
-      period: TrendPeriod,
-      dsp: SupportedDspFilter,
-      startDate: string,
-      endDate: string,
-    ) => ["analytics", "trends", userId, period, dsp, startDate, endDate] as const,
-    breakdown: (userId: string, dimension: BreakdownDimension, limit: number) =>
-      ["analytics", "breakdown", userId, dimension, limit] as const,
   },
   youtube: {
     requests: (userId: string) => ["youtube", "requests", userId] as const,
