@@ -7,8 +7,8 @@ export default function TermsContent() {
     >
         <section className="prose prose-invert max-w-none prose-headings:font_heading prose-p:text-muted-foreground prose-li:text-muted-foreground pt-5 pb-32">
           <p className="text-base leading-relaxed mb-4">
-            <b>Effective Date:</b> 8 December 2025<br />
-            <b>Last Updated:</b> 8 December 2025
+            <b>Effective Date:</b> 26 August 2026<br />
+            <b>Last Updated:</b> 26 August 2026
           </p>
 
           <p className="text-base leading-relaxed mb-4 font-bold">
