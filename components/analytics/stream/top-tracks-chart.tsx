@@ -55,6 +55,10 @@ export function TopTracksChart({
       indexAxis: 'y',
       maintainAspectRatio: false,
       animation: { duration: 350 },
+      // Bars run sideways, so pick the track by the row under the cursor (y).
+      // Chart.js matches 'index' mode on x by default, which picked whichever
+      // track's bar ended nearest the cursor. Shared by hover, tooltip and click.
+      interaction: { mode: 'index', axis: 'y', intersect: false },
       scales: {
         x: {
           stacked: true,
@@ -73,8 +77,6 @@ export function TopTracksChart({
         legend: { position: 'bottom', labels: LEGEND_LABELS },
         tooltip: {
           ...TOOLTIP,
-          mode: 'index',
-          intersect: false,
           filter: (item) => (item.parsed.x ?? 0) > 0,
           callbacks: {
             title: (items) => {

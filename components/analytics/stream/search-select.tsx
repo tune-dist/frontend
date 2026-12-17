@@ -59,6 +59,11 @@ export function SearchSelect({
 
   useEffect(() => setActive(0), [q, open]);
 
+  // Keep the keyboard-highlighted row visible while arrowing through the list.
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [active, open, listId]);
+
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
@@ -131,7 +136,12 @@ export function SearchSelect({
       </div>
 
       {open ? (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 min-w-[16rem] overflow-hidden rounded-lg border border-border bg-zinc-950 shadow-xl shadow-black/40">
+        // data-lenis-prevent: the app's Lenis smooth scroll otherwise takes the
+        // mouse wheel and scrolls the page instead of this list.
+        <div
+          data-lenis-prevent
+          className="absolute left-0 right-0 top-full z-30 mt-1 min-w-[16rem] overflow-hidden rounded-lg border border-border bg-zinc-950 shadow-xl shadow-black/40"
+        >
           <div className="flex items-center gap-2 border-b border-border px-3">
             <Search className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden />
             <input
@@ -151,7 +161,12 @@ export function SearchSelect({
             />
             {options.isFetching ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-zinc-500" aria-hidden /> : null}
           </div>
-          <ul id={listId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto py-1">
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={label}
+            className="max-h-72 overflow-y-auto overscroll-contain py-1"
+          >
             {rows.map((option, index) => {
               const isSelected = option ? option.key === value : !value;
               return (

@@ -116,7 +116,7 @@ export function FiltersBar({
   canReset: boolean;
 }) {
   return (
-    <div className="glass-card mb-4 rounded-xl border px-4 py-3.5 hover:border-border hover:bg-card/50 hover:shadow-none">
+    <div className="glass-card relative z-20 mb-4 rounded-xl border px-4 py-3.5 hover:border-border hover:bg-card/50 hover:shadow-none">
       <div className="grid grid-cols-1 items-end gap-2.5 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
         <SearchSelect
           field="release"
