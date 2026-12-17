@@ -1,7 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
-import type { StreamMeta } from '@/lib/api/stream-analytics';
+import type { FilterParams, StreamMeta } from '@/lib/api/stream-analytics';
 import {
   DATE_PRESETS,
   formatDate,
@@ -11,6 +11,7 @@ import {
   type StreamPageState,
 } from '@/lib/stream-analytics/state';
 import { cn } from '@/lib/class-names';
+import { SearchSelect } from './search-select';
 import { fieldClass, ghostButton } from './ui';
 
 /** "Data up to" badge, date preset and custom date pickers (page header). */
@@ -83,21 +84,23 @@ export function RangeControls({
 }
 
 const SELECTS: Array<{
-  key: Extract<FilterKey, 'release' | 'artist' | 'language' | 'genre'>;
+  key: Extract<FilterKey, 'language' | 'genre'>;
   label: string;
   all: string;
   options: (meta: StreamMeta) => Array<{ key: string; label: string }>;
 }> = [
-  { key: 'release', label: 'Release', all: 'All releases', options: (m) => m.options.releases },
-  { key: 'artist', label: 'Artist', all: 'All artists', options: (m) => m.options.artists },
   { key: 'language', label: 'Language', all: 'All languages', options: (m) => m.options.languages },
   { key: 'genre', label: 'Genre', all: 'All genres', options: (m) => m.options.genres },
 ];
 
-/** Release / artist / language / genre filters, active-track chip and reset. */
+/**
+ * Filters. Release and artist can have thousands of values, so they are
+ * server-side search boxes; language and genre are short lists (dropdowns).
+ */
 export function FiltersBar({
   meta,
   state,
+  filters,
   trackLabel,
   onFilter,
   onReset,
@@ -105,14 +108,34 @@ export function FiltersBar({
 }: {
   meta: StreamMeta;
   state: StreamPageState;
+  /** API filters for the current page (used to rank search suggestions). */
+  filters: FilterParams | null;
   trackLabel?: string;
   onFilter: (key: FilterKey, value: string) => void;
   onReset: () => void;
   canReset: boolean;
 }) {
   return (
-    <div className="glass-card mb-4 rounded-xl border px-4 py-3.5 hover:border-border hover:bg-card/50 hover:shadow-none">
+    <div className="glass-card relative z-20 mb-4 rounded-xl border px-4 py-3.5 hover:border-border hover:bg-card/50 hover:shadow-none">
       <div className="grid grid-cols-1 items-end gap-2.5 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+        <SearchSelect
+          field="release"
+          label="Release"
+          allLabel="All releases"
+          placeholder="Search releases or artists"
+          value={state.release}
+          filters={filters}
+          onChange={(value) => onFilter('release', value)}
+        />
+        <SearchSelect
+          field="artist"
+          label="Artist"
+          allLabel="All artists"
+          placeholder="Search artists"
+          value={state.artist}
+          filters={filters}
+          onChange={(value) => onFilter('artist', value)}
+        />
         {SELECTS.map(({ key, label, all, options }) => {
           const list = options(meta);
           const value = state[key];
