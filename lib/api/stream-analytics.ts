@@ -29,9 +29,8 @@ export interface StreamMeta {
   firstDate: string | null;
   lastDate: string | null;
   dataDates: string[];
+  /** Short lists only; releases and artists are searched via /options. */
   options: {
-    releases: Array<KeyLabel & { sub?: string }>;
-    artists: KeyLabel[];
     languages: KeyLabel[];
     genres: KeyLabel[];
     stores: KeyLabel[];
@@ -136,6 +135,20 @@ export interface StreamReport {
 
 export type FilterParams = Record<string, string>;
 
+export type OptionField = 'release' | 'artist';
+
+export interface FilterOption extends KeyLabel {
+  sub: string;
+  streams: number;
+}
+
+export interface FilterOptions {
+  field: OptionField;
+  items: FilterOption[];
+  total: number;
+  selected: FilterOption | null;
+}
+
 export interface ReportParams {
   groupBy: ReportGroup;
   sort: ReportSort;
@@ -148,6 +161,24 @@ const BASE = '/analytics/streams';
 
 export const streamAnalyticsApi = {
   meta: async () => (await apiClient.get<StreamMeta>(`${BASE}/meta`)).data,
+
+  /** Search the user's own releases or artists (top by streams when q is empty). */
+  options: async (
+    field: OptionField,
+    filters: FilterParams,
+    params: { q?: string; selected?: string; limit?: number },
+  ) =>
+    (
+      await apiClient.get<FilterOptions>(`${BASE}/options`, {
+        params: {
+          ...filters,
+          field,
+          q: params.q || undefined,
+          selected: params.selected || undefined,
+          limit: params.limit,
+        },
+      })
+    ).data,
 
   overview: async (filters: FilterParams) =>
     (await apiClient.get<StreamOverview>(`${BASE}/overview`, { params: filters })).data,
@@ -180,6 +211,10 @@ export const streamAnalyticsApi = {
 export const streamAnalyticsKeys = {
   all: (userId: string) => ['stream-analytics', userId] as const,
   meta: (userId: string) => ['stream-analytics', userId, 'meta'] as const,
+  options: (userId: string, field: OptionField, f: FilterParams, q: string) =>
+    ['stream-analytics', userId, 'options', field, f, q] as const,
+  optionLabel: (userId: string, field: OptionField, key: string) =>
+    ['stream-analytics', userId, 'option-label', field, key] as const,
   overview: (userId: string, f: FilterParams) => ['stream-analytics', userId, 'overview', f] as const,
   trend: (userId: string, f: FilterParams, bucket: TrendBucket, split: TrendSplit) =>
     ['stream-analytics', userId, 'trend', f, bucket, split] as const,
@@ -249,5 +284,28 @@ export function useStreamReport(filters: FilterParams | null, report: ReportPara
     enabled: !!userId && !!filters,
     staleTime: STALE_MS,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Search results for a filter box; only runs while the box is open. */
+export function useStreamOptions(field: OptionField, filters: FilterParams | null, q: string, open: boolean) {
+  const userId = useUserId();
+  return useQuery({
+    queryKey: streamAnalyticsKeys.options(userId, field, filters ?? {}, q),
+    queryFn: () => streamAnalyticsApi.options(field, filters!, { q, limit: 20 }),
+    enabled: !!userId && !!filters && open,
+    staleTime: STALE_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Display name of the selected release/artist (null if not the user's). */
+export function useStreamOptionLabel(field: OptionField, key: string) {
+  const userId = useUserId();
+  return useQuery({
+    queryKey: streamAnalyticsKeys.optionLabel(userId, field, key),
+    queryFn: async () => (await streamAnalyticsApi.options(field, {}, { selected: key, limit: 1 })).selected,
+    enabled: !!userId && !!key,
+    staleTime: 10 * 60 * 1000,
   });
 }

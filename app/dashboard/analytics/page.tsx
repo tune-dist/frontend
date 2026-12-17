@@ -202,6 +202,7 @@ function StreamAnalytics() {
       <FiltersBar
         meta={meta.data}
         state={state}
+        filters={filters}
         trackLabel={trackLabel}
         onFilter={(key, value) => update({ [key]: value })}
         onReset={() =>
