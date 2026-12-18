@@ -69,6 +69,21 @@ export function canManageStreamImports(user: PermissionUser): boolean {
   return hasPermission(user, 'MANAGE_STREAM_IMPORTS');
 }
 
+/** Finance page: own royalty earnings (free plans included; withdrawing needs a paid plan). */
+export function canViewRoyalties(user: PermissionUser): boolean {
+  return hasPermission(user, 'VIEW_ROYALTIES');
+}
+
+/** Handle artists' payment requests (sees bank details). */
+export function canManagePayouts(user: PermissionUser): boolean {
+  return hasPermission(user, 'MANAGE_PAYOUTS');
+}
+
+/** Upload, publish and revert royalty statements (sees every user's lines). */
+export function canManageRoyalties(user: PermissionUser): boolean {
+  return hasPermission(user, 'MANAGE_ROYALTIES');
+}
+
 export function canAccessNavItem(
   user: PermissionUser,
   permission?: string,

@@ -19,6 +19,8 @@ import {
   Wallet,
   MessageSquare,
   FileSpreadsheet,
+  IndianRupee,
+  Landmark,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react'
@@ -44,6 +46,8 @@ const navigation = [
       '/dashboard/admin/blogs': FileText,
       '/dashboard/admin/inquiries': MessageSquare,
       '/dashboard/admin/stream-imports': FileSpreadsheet,
+      '/dashboard/admin/royalties': IndianRupee,
+      '/dashboard/admin/payouts': Landmark,
       '/dashboard/profile': User,
       '/dashboard/youtube-service': Youtube,
       '/dashboard/verifications': Shield,
