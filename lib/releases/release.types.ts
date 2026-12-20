@@ -15,9 +15,19 @@ export interface ReleasedOnPlatform {
   name: string;
   /** Frontend badge key (spotify, apple-music, …). */
   key: string;
+  /** The distributor's live link for this store, when it sent one. */
   liveLink?: string;
-  /** liveLink when present, otherwise the artist/release profile fallback. */
-  openUrl?: string;
+}
+
+/** Which stores a release was sent to; all = every store we distribute to. */
+export type DeliveryScope = 'all' | 'all_except_youtube' | 'youtube_only';
+
+/** The release's own page on a store, verified by the backend. */
+export interface ListenOnLink {
+  /** Badge key (spotify, apple-music, deezer, …). */
+  key: string;
+  name: string;
+  url: string;
 }
 
 /** DSP display data — present only when the release is Released. */
@@ -222,6 +232,10 @@ export interface ReleaseDetailResponse {
   draftReviewNote?: string | null;
   draftReviewResubmittedAt?: string | null;
   releasedOn?: ReleasedOn;
+  /** Verified store pages; empty unless Released. */
+  listenOn?: ListenOnLink[];
+  /** Which stores the release was sent to. */
+  deliveryScope?: DeliveryScope | null;
 }
 
 /** GET /releases list item */
@@ -250,6 +264,10 @@ export interface ReleaseListItem {
   draftReviewNote?: string | null;
   draftReviewResubmittedAt?: string | null;
   releasedOn?: ReleasedOn;
+  /** Verified store pages; empty unless Released. */
+  listenOn?: ListenOnLink[];
+  /** Which stores the release was sent to. */
+  deliveryScope?: DeliveryScope | null;
   createdAt?: string;
 }
 
@@ -305,6 +323,10 @@ export interface MongoReleaseDocument {
   draftReviewNote?: string | null;
   draftReviewResubmittedAt?: string | null;
   releasedOn?: ReleasedOn;
+  /** Verified store pages; empty unless Released. */
+  listenOn?: ListenOnLink[];
+  /** Which stores the release was sent to. */
+  deliveryScope?: DeliveryScope | null;
   submittedAt?: string;
   approvedAt?: string;
   approvedBy?: string;

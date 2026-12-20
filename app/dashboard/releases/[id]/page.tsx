@@ -42,7 +42,7 @@ import {
   isRmEditableRelease,
 } from "@/lib/release-status";
 import { isReleaseNoLyrics } from "@/components/dashboard/upload/genre-language";
-import { PlatformReleaseIcons } from "@/components/releases/platform-release-icons";
+import { ListenOnButtons } from "@/components/releases/listen-on-links";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   getAudioUploadWarning,
@@ -171,7 +171,7 @@ export default function ReleaseDetailsPage() {
             value: formatIsrcDetailDisplay(release),
           },
           {
-            label: "PDL Album ID",
+            label: "Distributor Album ID",
             value: releaseAny.pdlAlbumId?.trim() || "—",
           },
           { label: "Internal ID", value: release._id },
@@ -251,19 +251,19 @@ export default function ReleaseDetailsPage() {
               <p className="text-base text-white/50 flex items-center gap-2 font-medium">
                 <User className="h-4 w-4" /> {release.artistName}
               </p>
-              {release.status === "Released" &&
-                Array.isArray(release.releasedOn?.platforms) &&
-                release.releasedOn.platforms.length > 0 && (
-                  <div className="mt-4 flex items-center gap-3">
-                    <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">
-                      Live on
-                    </span>
-                    <PlatformReleaseIcons
-                      platforms={release.releasedOn.platforms}
-                      iconClassName="h-8 w-8"
-                    />
-                  </div>
-                )}
+              {release.status === "Released" && (
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">
+                    Listen on
+                  </span>
+                  <ListenOnButtons
+                    status={release.status}
+                    links={release.listenOn}
+                    deliveryScope={release.deliveryScope}
+                    deliveredPlatforms={release.releasedOn?.platforms}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

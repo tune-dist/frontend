@@ -12,6 +12,11 @@ import {
   type ReleaseWriteSnapshot,
 } from "@/lib/releases";
 import type { CreateReleaseDraftRequest } from "@/lib/releases";
+import type {
+  DeliveryScope,
+  ListenOnLink,
+  ReleasedOn,
+} from "@/lib/releases/release.types";
 import type { BuildDraftPayloadResult } from "@/lib/releases/build-draft-payload";
 import type { FormMediaUpdates } from "@/lib/upload/upload-session";
 import {
@@ -243,15 +248,11 @@ export interface Release {
     severity?: string;
   }>;
   /** Present only when the release is Released — DSP display data. */
-  releasedOn?: {
-    syncedAt?: string;
-    platforms: Array<{
-      name: string;
-      key: string;
-      liveLink?: string;
-      openUrl?: string;
-    }>;
-  };
+  releasedOn?: ReleasedOn;
+  /** Verified store pages; empty unless Released. */
+  listenOn?: ListenOnLink[];
+  /** Which stores the release was sent to. */
+  deliveryScope?: DeliveryScope | null;
   previewClipStartTime?: string;
 }
 

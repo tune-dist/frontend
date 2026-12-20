@@ -317,6 +317,8 @@ export function mapMongoReleaseToDetail(document: MongoReleaseDocument): Release
     draftReviewNote: document.draftReviewNote ?? null,
     draftReviewResubmittedAt: document.draftReviewResubmittedAt ?? null,
     releasedOn: document.releasedOn,
+    listenOn: document.listenOn,
+    deliveryScope: document.deliveryScope,
   };
 }
 
@@ -357,6 +359,8 @@ export function mapListItemToFlatRelease(item: ReleaseListItem): Record<string, 
     draftReviewNote: item.draftReviewNote,
     draftReviewResubmittedAt: item.draftReviewResubmittedAt,
     releasedOn: item.releasedOn,
+    listenOn: item.listenOn,
+    deliveryScope: item.deliveryScope,
     createdAt: item.createdAt,
     language: '',
     primaryGenre: '',
@@ -488,5 +492,7 @@ export function mapDetailToFlatRelease(detail: ReleaseDetailResponse): Record<st
     createdAt: detail.createdAt,
     updatedAt: detail.updatedAt,
     releasedOn: detail.releasedOn,
+    listenOn: detail.listenOn,
+    deliveryScope: detail.deliveryScope,
   };
 }

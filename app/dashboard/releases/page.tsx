@@ -74,7 +74,6 @@ import {
   getReleaseStatusColor,
   isRmEditableRelease,
   isReleaseStaff,
-  isReleaseOnDistributionPlatforms,
 } from "@/lib/release-status";
 import { formatReleaseCodeDisplay, formatUpcDisplay, formatIsrcListDisplay } from "@/lib/release-codes";
 import {
@@ -83,7 +82,7 @@ import {
   hasDistributionIssueResubmitted,
   DISTRIBUTION_ISSUE_ACK_LABEL,
 } from "@/lib/distribution-issue";
-import { PlatformReleaseIcons } from "@/components/releases/platform-release-icons";
+import { ListenOnIcons } from "@/components/releases/listen-on-links";
 import {
   getAudioUploadWarning,
   getCoverArtUploadWarnings,
@@ -597,7 +596,7 @@ export default function ReleasesPage() {
                           </>
                         )}
                         <TableHead className="font-bold uppercase tracking-wider text-[10px]">Status</TableHead>
-                        <TableHead className="font-bold uppercase tracking-wider text-[10px]">WorldWide DSP</TableHead>
+                        <TableHead className="font-bold uppercase tracking-wider text-[10px]">Listen on</TableHead>
                         <TableHead className="text-right pr-6 font-bold uppercase tracking-wider text-[10px]">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -780,23 +779,12 @@ export default function ReleasesPage() {
                               </div>
                             </TableCell>
                             <TableCell className="text-muted-foreground text-sm font-medium">
-                              {release.status === "Released" &&
-                              Array.isArray(release.releasedOn?.platforms) &&
-                              release.releasedOn.platforms.length > 0 ? (
-                                <PlatformReleaseIcons
-                                  platforms={release.releasedOn.platforms}
-                                  className="flex items-center gap-1.5 flex-wrap max-w-[180px]"
-                                  emptyFallback={
-                                    isReleaseOnDistributionPlatforms(release.status)
-                                      ? "Yes"
-                                      : "-"
-                                  }
-                                />
-                              ) : isReleaseOnDistributionPlatforms(release.status) ? (
-                                "Yes"
-                              ) : (
-                                "-"
-                              )}
+                              <ListenOnIcons
+                                status={release.status}
+                                links={release.listenOn}
+                                deliveryScope={release.deliveryScope}
+                                deliveredPlatforms={release.releasedOn?.platforms}
+                              />
                             </TableCell>
                             <TableCell className="text-right pr-6">
                               <div className="flex items-center justify-end gap-2">
