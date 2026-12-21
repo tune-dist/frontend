@@ -151,6 +151,10 @@ describe('artist photos (guide: uploaded → Spotify → Instagram → initials)
     expect(read('components/artists/artist-card.tsx')).toContain("artist.photo?.from !== 'uploaded'");
     expect(read('components/artists/artist-photo.tsx')).toContain('unoptimized={linked ||');
     expect(read('app/artists/page.tsx')).toContain("a.photo?.from === 'uploaded'");
+    // The plain (Spotify) card rules must outrank the base .fcard rules, or the name lands on the photo.
+    const css = read('components/artists/artists.module.css');
+    expect(css).toMatch(/\.fcard\.fcardPlain \.fcardCap \{[^}]*position: static/);
+    expect(css.indexOf('.fcard.fcardPlain')).toBeGreaterThan(css.indexOf('.fcard .ph {'));
   });
 
   it('uploads go through the square WebP step', () => {

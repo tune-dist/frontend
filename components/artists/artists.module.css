@@ -86,10 +86,6 @@
 .phLinked img { object-fit: contain; }
 .photoCredit { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #a59cb8; text-decoration: none; }
 .photoCredit:hover { color: #fff; }
-/* Featured card with a linked image: name below the picture, not on it. */
-.fcardPlain { aspect-ratio: auto; display: flex; flex-direction: column; background: #120c1d; }
-.fcardPlain .ph { position: relative; inset: auto; aspect-ratio: 1; }
-.fcardPlain .fcardCap { position: static; }
 
 /* ---------- directory hero ---------- */
 .hero {
@@ -134,6 +130,12 @@
 .fcard:hover { box-shadow: var(--glow); }
 .fcardCap { position: absolute; left: 0; right: 0; bottom: 0; margin: 10px; border-radius: 16px; padding: 16px; }
 .fcardCap h3 { font-size: 26px; }
+/* Featured card with a Spotify/Instagram image: square picture, name below it, never on it.
+   Two-class selectors so these win over the .fcard rules above. */
+.fcard.fcardPlain { aspect-ratio: auto; display: flex; flex-direction: column; background: #120c1d; }
+.fcard.fcardPlain .ph { position: relative; inset: auto; width: 100%; aspect-ratio: 1; flex: none; }
+.fcard.fcardPlain .fcardCap { position: static; margin: 0; border-radius: 0; border: 0; box-shadow: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px 16px 16px; }
+.fcard.fcardPlain .fcardCap h3 { font-size: 22px; }
 
 .more { display: flex; justify-content: center; margin: 40px 0; }
 .empty { padding: 40px 0; color: var(--mute); }
