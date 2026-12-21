@@ -25,6 +25,7 @@ export default function Footer() {
       { name: 'Features', href: '/features' },
       { name: 'Pricing', href: '/pricing' },
       { name: 'Contact', href: '/contact' },
+      { name: 'Artists', href: '/artists' },
       { name: 'Blogs', href: '/blogs' },
       { name: 'Academy', href: '/academy' },
       { name: 'Guides', href: '/guides' },

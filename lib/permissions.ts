@@ -84,6 +84,29 @@ export function canManageRoyalties(user: PermissionUser): boolean {
   return hasPermission(user, 'MANAGE_ROYALTIES');
 }
 
+/** Artist Roster admin screen (read). */
+export function canViewArtists(user: PermissionUser): boolean {
+  return hasPermission(user, 'VIEW_ARTISTS');
+}
+
+/**
+ * The artist's own "Artist Page" screen. Accounts that can see the Artist
+ * Roster are staff: they manage every page there instead.
+ */
+export function canUseOwnArtistPage(user: PermissionUser): boolean {
+  return hasPermission(user, 'PROFILE') && !canViewArtists(user);
+}
+
+/** Add, edit, publish and remove artist pages. */
+export function canManageArtists(user: PermissionUser): boolean {
+  return hasPermission(user, 'MANAGE_ARTISTS');
+}
+
+/** Review profile claims and grant the verified tick. */
+export function canVerifyArtists(user: PermissionUser): boolean {
+  return hasPermission(user, 'VERIFY_ARTISTS');
+}
+
 export function canAccessNavItem(
   user: PermissionUser,
   permission?: string,
