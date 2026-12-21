@@ -23,12 +23,14 @@ import {
   Landmark,
   PanelLeftClose,
   PanelLeftOpen,
+  Mic2,
+  BadgeCheck,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUI } from '@/contexts/UIContext'
 import { Tooltip } from '@/components/ui/tooltip'
 import { S3Image } from '@/components/ui/s3-image'
-import { canAccessNavItem, canAccessYouTubeService } from '@/lib/permissions'
+import { canAccessNavItem, canAccessYouTubeService, canUseOwnArtistPage } from '@/lib/permissions'
 import { isPlanExemptUser } from '@/lib/plan-access'
 import { DASHBOARD_PERMISSION_NAV } from '@/lib/dashboard-navigation'
 
@@ -43,6 +45,8 @@ const navigation = [
       '/dashboard/finance': Wallet,
       '/dashboard/promotion': Sparkles,
       '/dashboard/admin/testimonials': Quote,
+      '/dashboard/admin/artists': Mic2,
+      '/dashboard/artist-page': BadgeCheck,
       '/dashboard/admin/blogs': FileText,
       '/dashboard/admin/inquiries': MessageSquare,
       '/dashboard/admin/stream-imports': FileSpreadsheet,
@@ -138,6 +142,9 @@ export default function Sidebar() {
               .filter((item) => {
                 if (item.href === '/dashboard/youtube-service') {
                   return canAccessYouTubeService(user);
+                }
+                if (item.href === '/dashboard/artist-page') {
+                  return canUseOwnArtistPage(user);
                 }
                 return canAccessNavItem(user, (item as { permission?: string }).permission);
               })
