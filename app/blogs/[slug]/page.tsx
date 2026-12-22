@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: BlogDetailPageProps) {
     return createPageMetadata('Blog Not Found | KratoLib', '');
   }
 
-  return createPageMetadata(`${blog.title} | KratoLib Blog`, blog.title);
+  return createPageMetadata(`${blog.title} | KratoLib Blog`, blog.title, `/blogs/${encodeURIComponent(blog.slug)}`);
 }
 
 export default async function BlogDetailPage({ params }: BlogDetailPageProps) {

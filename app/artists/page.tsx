@@ -15,11 +15,7 @@ const TITLE = 'KratoLib Artists – Singers, DJs & Producers Growing with KratoL
 const DESCRIPTION =
   'Discover singers, DJs, producers and composers from around the world. Every artist has an official KratoLib page with their songs, videos and social links.';
 
-export const metadata: Metadata = {
-  ...createPageMetadata(TITLE, DESCRIPTION),
-  alternates: { canonical: `${SITE_URL}/artists` },
-  openGraph: { ...createPageMetadata(TITLE, DESCRIPTION).openGraph, url: `${SITE_URL}/artists`, type: 'website' },
-};
+export const metadata: Metadata = createPageMetadata(TITLE, DESCRIPTION, '/artists');
 
 
 export default async function ArtistsPage() {

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/site-metadata';
+import { siteUrl } from '@/lib/site-metadata';
 import { fetchArtistSitemap } from '@/lib/api/fetch-artists.server';
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -29,7 +29,7 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = STATIC_PAGES.map(([path, changeFrequency, priority]) => ({
-    url: `${SITE_URL}${path === '/' ? '/' : path}`,
+    url: siteUrl(path),
     lastModified: STATIC_LAST_MODIFIED,
     changeFrequency,
     priority,
@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const artists = await fetchArtistSitemap();
   for (const artist of artists) {
     pages.push({
-      url: `${SITE_URL}/artists/${artist.slug}`,
+      url: siteUrl(`/artists/${artist.slug}`),
       lastModified: new Date(artist.updatedAt),
       changeFrequency: 'weekly',
       priority: 0.6,

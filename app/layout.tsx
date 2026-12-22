@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { DEFAULT_SITE_METADATA, OG_IMAGE, SITE_URL } from '@/lib/site-metadata'
+import { DEFAULT_SITE_METADATA, OG_DEFAULTS, OG_IMAGE, SITE_URL } from '@/lib/site-metadata'
 import { Manrope } from 'next/font/google';
 import './globals.css'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -29,14 +29,12 @@ export const metadata: Metadata = {
   icons: {
     icon: '/favicon.png',
   },
+  // No url here: an inherited og:url would point every page at the homepage. Pages set their own.
   openGraph: {
+    ...OG_DEFAULTS,
     title: DEFAULT_SITE_METADATA.title,
     description: DEFAULT_SITE_METADATA.description,
-    url: SITE_URL,
-    siteName: 'Kratolib',
     images: [OG_IMAGE],
-    locale: 'en_IN',
-    type: 'website',
   },
   twitter: {
     card: 'summary_large_image',

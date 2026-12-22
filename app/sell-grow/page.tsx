@@ -14,6 +14,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 export const metadata: Metadata = createPageMetadata(
   "Grow Your Audience | Pre-Save, Playlist Pitching, UGC Monetization",
   "Grow your music audience with pre-save campaigns, playlist pitching, UGC monetization on Meta & TikTok, and fan link tools. Turn listeners into fans. Start free.",
+  '/sell-grow',
 );
 
 
