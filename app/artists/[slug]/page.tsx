@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: artist.indexable
       ? { index: true, follow: true, googleBot: { 'max-image-preview': 'large' } }
       : { index: false, follow: true },
-    openGraph: { title, description, url, type: 'profile', siteName: 'KratoLib', images: [image] },
+    openGraph: { title, description, url, type: 'profile', siteName: 'KratoLib', locale: 'en_IN', images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
 }

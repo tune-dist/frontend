@@ -7,6 +7,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 export const metadata: Metadata = createPageMetadata(
   "Music Distribution Features | AI, Analytics, CRBT | KratoLib",
   "Discover KratoLib features: real-time analytics, AI cover art generator, AI mastering, CRBT distribution, credit protection, YouTube Content ID. All included in your plan.",
+  '/features',
 );
 
 export default function FeaturePage() {

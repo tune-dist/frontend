@@ -1,4 +1,12 @@
 import MarketingComingSoonPage from '@/components/marketing-coming-soon-page'
+import { createPageMetadata } from '@/lib/site-metadata'
+import { SECTION_METADATA } from '@/lib/section-metadata'
+
+export const metadata = createPageMetadata(
+  SECTION_METADATA.guides.title,
+  SECTION_METADATA.guides.description,
+  '/guides',
+)
 
 export default function GuidesPage() {
   return (

@@ -11,6 +11,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 export const metadata: Metadata = createPageMetadata(
   "Smart Music Distribution | AI Release Recommendations | KratoLib",
   "Smart music distribution with AI-powered release timing, data-driven recommendations, and advanced analytics. Let AI optimize your release strategy for maximum reach.",
+  '/smart-music',
 );
 
 export default function SmartMusicPage() {

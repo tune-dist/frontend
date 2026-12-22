@@ -12,6 +12,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 export const metadata: Metadata = createPageMetadata(
   "Royalty Splits | Automatic Payments to Collaborators | KratoLib",
   "Learn how royalty splits work. Automatic payments to band members and collaborators. Step-by-step guide, examples, split sheet template. Manage splits easily.",
+  '/royalty-splits',
 );
 
 export default function RoyaltySplitsPage() {
