@@ -150,7 +150,13 @@ describe('artist photos (guide: uploaded → Spotify → Instagram → initials)
     expect(profile).toContain('Photo from Spotify');
     expect(read('components/artists/artist-card.tsx')).toContain("artist.photo?.from !== 'uploaded'");
     expect(read('components/artists/artist-photo.tsx')).toContain('unoptimized={linked ||');
-    expect(read('app/artists/page.tsx')).toContain("a.photo?.from === 'uploaded'");
+    // Hero wall: straight square tiles (no tilt, no crop) and a Spotify credit.
+    const page = read('app/artists/page.tsx');
+    expect(page).toContain('Artist photos from Spotify');
+    const wallCss = read('components/artists/artists.module.css');
+    expect(wallCss).toMatch(/\.wall \{[^}]*\}/);
+    expect(wallCss.match(/\.wall \{[^}]*\}/)![0]).not.toContain('rotate');
+    expect(wallCss).toMatch(/\.wall \.ph \{[^}]*aspect-ratio: 1;/);
     // The plain (Spotify) card rules must outrank the base .fcard rules, or the name lands on the photo.
     const css = read('components/artists/artists.module.css');
     expect(css).toMatch(/\.fcard\.fcardPlain \.fcardCap \{[^}]*position: static/);

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
-import { ArtistPhoto } from '@/components/artists/artist-photo';
+import { ArtistPhoto, SpotifyMark } from '@/components/artists/artist-photo';
 import { FeaturedArtistCard } from '@/components/artists/artist-card';
 import { ArtistGrid, ArtistSearch } from '@/components/artists/artist-directory';
 import styles from '@/components/artists/artists.module.css';
@@ -28,12 +28,17 @@ export default async function ArtistsPage() {
     ...artists.filter((a) => a.photo && (a.featured || a.verified)),
     ...artists.filter((a) => a.photo && !a.featured && !a.verified && a.spotifyMonthlyListeners),
   ].slice(0, 6);
-  // The tilted wall restyles pictures, so it uses uploaded photos only, topped up with initials tiles.
-  const uploaded = artists.filter((a) => a.photo?.from === 'uploaded');
+  // Straight square tiles: every photo, Spotify's included, is shown whole (no tilt, no crop).
+  // Uploaded photos first; artists already in Featured are skipped so faces don't repeat.
+  const inFeatured = new Set(featured.map((a) => a.slug));
+  const withPhoto = artists.filter((a) => a.photo);
+  const fresh = withPhoto.filter((a) => !inFeatured.has(a.slug));
   const wall = [
-    ...uploaded,
-    ...artists.filter((a) => a.photo?.from !== 'uploaded').map((a) => ({ ...a, photo: null })),
+    ...fresh.filter((a) => a.photo?.from === 'uploaded'),
+    ...fresh.filter((a) => a.photo?.from !== 'uploaded'),
+    ...withPhoto.filter((a) => inFeatured.has(a.slug)),
   ].slice(0, 8);
+  const wallHasSpotify = wall.some((a) => a.photo?.from === 'spotify');
 
   const structured = {
     '@context': 'https://schema.org',
@@ -78,11 +83,20 @@ export default async function ArtistsPage() {
               </p>
               <ArtistSearch artists={artists} />
             </div>
-            <div className={styles.wall} aria-hidden>
-              {wall.map((a, i) => (
-                <ArtistPhoto key={a.slug} name={a.name} photo={a.photo} sizes="160px" priority={i < 4} decorative />
-              ))}
-            </div>
+            {wall.length ? (
+              <div>
+                <div className={styles.wall} aria-hidden>
+                  {wall.map((a, i) => (
+                    <ArtistPhoto key={a.slug} name={a.name} photo={a.photo} sizes="160px" priority={i < 4} decorative />
+                  ))}
+                </div>
+                {wallHasSpotify ? (
+                  <p className={styles.wallNote}>
+                    <SpotifyMark size={14} /> Artist photos from Spotify
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </section>
 
