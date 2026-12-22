@@ -98,9 +98,12 @@
 .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--v2), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .eyebrow { display: block; font-size: 15px; line-height: 1.4; font-weight: 700; color: var(--teal); margin: 0 0 12px; letter-spacing: 0.02em; }
 .heroText { font-size: 18px; color: var(--mute); max-width: 30em; margin: 18px 0 26px; }
-.wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; transform: rotate(-4deg); }
-.wall .ph { border-radius: 18px; aspect-ratio: 3 / 4; }
+/* Straight, square tiles so linked (Spotify) photos are never tilted or cropped; the
+   staggered columns move whole tiles, not the pictures. */
+.wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding-bottom: 28px; }
+.wall .ph { border-radius: 18px; aspect-ratio: 1; }
 .wall > :nth-child(2n) { transform: translateY(28px); }
+.wallNote { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 10px 0 0; font-size: 12px; color: #a59cb8; }
 @media (max-width: 820px) { .heroWrap { grid-template-columns: 1fr; } .wall { margin-top: 10px; } }
 
 .search { position: relative; max-width: 560px; }
