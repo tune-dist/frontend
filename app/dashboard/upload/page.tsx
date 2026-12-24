@@ -71,6 +71,10 @@ import {
   LEGAL_PERSON_NAME_HINT,
 } from '@/lib/validation/legal-person-name';
 import { applyUploadApiErrors } from "@/lib/upload-api-errors";
+import {
+  artistProfileRequiredMessage,
+  findArtistsMissingProfiles,
+} from "@/lib/releases/artist-profile-required";
 import { ensureExternalSocialUrl } from "@/lib/releases/platform-ref.util";
 import {
   areMandatoryChecksComplete,
@@ -627,6 +631,28 @@ export default function UploadPage() {
               },
               { shouldFocus: true }
             );
+            isValid = false;
+          }
+
+          // Same rule the server applies on save (ARTIST_PROFILE_REQUIRED): catch it here, not on the last step.
+          (form.getValues().artists || []).forEach((_artist, index) =>
+            form.clearErrors(`artists.${index}.name` as any),
+          );
+          const missingProfiles = findArtistsMissingProfiles(form.getValues());
+          if (missingProfiles.length > 0) {
+            for (const problem of missingProfiles) {
+              form.setError(problem.field as any, {
+                type: "profile",
+                message: artistProfileRequiredMessage(problem.name),
+              });
+            }
+            // Extra-artist rows only show a red border; the message renders under the main artist.
+            if (!missingProfiles.some((problem) => problem.field === "artistName")) {
+              form.setError("artistName", {
+                type: "profile",
+                message: artistProfileRequiredMessage(missingProfiles[0].name),
+              });
+            }
             isValid = false;
           }
 
