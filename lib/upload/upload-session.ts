@@ -2,10 +2,16 @@ import apiClient from '@/lib/api-client';
 import type { UseFormSetValue } from 'react-hook-form';
 import type { UploadFormData } from '@/components/dashboard/upload/upload-form.schema';
 
+/**
+ * Keys seen during one submit attempt. Bookkeeping only: the client NEVER
+ * deletes S3 files. A failed or timed-out submit used to delete these keys
+ * while the form still pointed at them, so the retry saved dead files. The
+ * server deletes replaced files itself after a successful update.
+ */
 export type UploadSession = {
-  /** Keys uploaded during this submit attempt — removed if the API save fails. */
+  /** Keys uploaded or reused during this submit attempt. */
   newKeys: string[];
-  /** Prior keys replaced by new uploads — removed after a successful save. */
+  /** Prior keys replaced by new uploads. */
   supersededKeys: string[];
 };
 
@@ -41,24 +47,6 @@ function uniqueTrimmed(keys: string[]): string[] {
   return result;
 }
 
-/** New uploads from this attempt that are not already stored on the release. */
-export function keysToDeleteOnFailedSave(
-  session: UploadSession,
-  savedKeys: string[],
-): string[] {
-  const saved = new Set(uniqueTrimmed(savedKeys));
-  return uniqueTrimmed(session.newKeys).filter((key) => !saved.has(key));
-}
-
-/** Replaced files that the successful save no longer points at. */
-export function keysToDeleteAfterSuccessfulSave(
-  session: UploadSession,
-  savedKeys: string[],
-): string[] {
-  const saved = new Set(uniqueTrimmed(savedKeys));
-  return uniqueTrimmed(session.supersededKeys).filter((key) => !saved.has(key));
-}
-
 function trimmedString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
@@ -91,6 +79,11 @@ export function collectSnapshotStorageKeys(
   return keys;
 }
 
+/**
+ * Tell the server about a just-uploaded file the client rejected before it ever
+ * entered the form (e.g. too short). The server only logs this; it deletes nothing.
+ * Never call this for keys the form or a saved release may still use.
+ */
 export async function abandonUploadKeys(keys: string[]): Promise<void> {
   const uniqueKeys = uniqueTrimmed(keys);
   if (uniqueKeys.length === 0) return;
@@ -99,41 +92,6 @@ export async function abandonUploadKeys(keys: string[]): Promise<void> {
     await apiClient.post('/chunk_files/abandon', { keys: uniqueKeys });
   } catch (error) {
     console.warn('[upload] Failed to abandon orphaned S3 keys', error);
-  }
-}
-
-export async function abandonUploadSession(
-  session: UploadSession,
-  savedKeys: string[] = [],
-): Promise<void> {
-  const keys = keysToDeleteOnFailedSave(session, savedKeys);
-  if (keys.length === 0) {
-    session.newKeys.length = 0;
-    return;
-  }
-
-  try {
-    await abandonUploadKeys(keys);
-  } catch (error) {
-    console.warn('[upload] Failed to abandon orphaned S3 keys', error);
-  } finally {
-    session.newKeys.length = 0;
-  }
-}
-
-export async function finalizeUploadSession(
-  session: UploadSession,
-  savedKeys: string[] = [],
-): Promise<void> {
-  const keys = keysToDeleteAfterSuccessfulSave(session, savedKeys);
-  session.newKeys.length = 0;
-  session.supersededKeys.length = 0;
-  if (keys.length === 0) return;
-
-  try {
-    await apiClient.post('/chunk_files/abandon', { keys });
-  } catch (error) {
-    console.warn('[upload] Failed to delete superseded S3 keys', error);
   }
 }
 

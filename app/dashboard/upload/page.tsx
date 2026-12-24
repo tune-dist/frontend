@@ -52,6 +52,7 @@ import { validateCoverArtSize, validateCoverArtDimensions, isExistingUnchangedCo
 import ReviewStep from "@/components/dashboard/upload/review-step";
 import { submitNewRelease, getArtistUsage, getReleases, getRelease, submitReleaseUpdate } from "@/lib/api/releases";
 import { applyFormMediaUpdates } from "@/lib/upload/upload-session";
+import { clearMissingMedia, getMissingMediaFields } from "@/lib/upload/media-missing";
 import { hydrateDraftForm, releaseToWriteSnapshot, type ReleaseWriteSnapshot } from "@/lib/releases";
 import {
   earliestValidReleaseDate,
@@ -70,6 +71,10 @@ import {
   LEGAL_PERSON_NAME_HINT,
 } from '@/lib/validation/legal-person-name';
 import { applyUploadApiErrors } from "@/lib/upload-api-errors";
+import {
+  artistProfileRequiredMessage,
+  findArtistsMissingProfiles,
+} from "@/lib/releases/artist-profile-required";
 import { ensureExternalSocialUrl } from "@/lib/releases/platform-ref.util";
 import {
   areMandatoryChecksComplete,
@@ -626,6 +631,28 @@ export default function UploadPage() {
               },
               { shouldFocus: true }
             );
+            isValid = false;
+          }
+
+          // Same rule the server applies on save (ARTIST_PROFILE_REQUIRED): catch it here, not on the last step.
+          (form.getValues().artists || []).forEach((_artist, index) =>
+            form.clearErrors(`artists.${index}.name` as any),
+          );
+          const missingProfiles = findArtistsMissingProfiles(form.getValues());
+          if (missingProfiles.length > 0) {
+            for (const problem of missingProfiles) {
+              form.setError(problem.field as any, {
+                type: "profile",
+                message: artistProfileRequiredMessage(problem.name),
+              });
+            }
+            // Extra-artist rows only show a red border; the message renders under the main artist.
+            if (!missingProfiles.some((problem) => problem.field === "artistName")) {
+              form.setError("artistName", {
+                type: "profile",
+                message: artistProfileRequiredMessage(missingProfiles[0].name),
+              });
+            }
             isValid = false;
           }
 
@@ -1290,6 +1317,12 @@ export default function UploadPage() {
       console.error("Submission error:", error);
       // The plan-inactive modal already explains the block — skip the toast.
       if (!isPlanInactiveError(error)) {
+        // A saved file is gone from storage: drop its key everywhere in the form
+        // first, so the user must pick the file again (a fresh upload).
+        const missingMedia = getMissingMediaFields(error);
+        if (missingMedia.length > 0) {
+          clearMissingMedia(missingMedia, form.getValues, form.setValue);
+        }
         const { fieldErrors, globalErrors, targetStep } = applyUploadApiErrors(
           error,
           form.setError,

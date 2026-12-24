@@ -19,12 +19,7 @@ import type {
 } from "@/lib/releases/release.types";
 import type { BuildDraftPayloadResult } from "@/lib/releases/build-draft-payload";
 import type { FormMediaUpdates } from "@/lib/upload/upload-session";
-import {
-  abandonUploadSession,
-  collectSnapshotStorageKeys,
-  createUploadSession,
-  finalizeUploadSession,
-} from "@/lib/upload/upload-session";
+import { createUploadSession } from "@/lib/upload/upload-session";
 import type { SubmitProgressCallback } from "@/lib/upload/submit-progress";
 
 export type { ReleaseWriteSnapshot };
@@ -302,7 +297,9 @@ export const normalizeRelease = (release: any): Release => {
 };
 
 
-// Process and submit new release with file uploads
+// Process and submit new release with file uploads.
+// Never deletes S3 files: on any error (400, timeout, network, or a failure after
+// the server already saved) the form keeps its keys and the retry must find them.
 export const submitNewRelease = async (
   formData: ReleaseFormData,
   options?: SubmitReleaseOptions,
@@ -316,14 +313,9 @@ export const submitNewRelease = async (
     onProgress?.({ percent: 92, label: "Saving release…" });
     const result = await createRelease(built.payload);
     options?.onMediaUploaded?.(built.formMediaUpdates);
-    await finalizeUploadSession(
-      uploadSession,
-      collectSnapshotStorageKeys(draftRequestToWriteSnapshot(built.payload)),
-    );
     onProgress?.({ percent: 100, label: "Complete" });
     return result;
   } catch (error: any) {
-    await abandonUploadSession(uploadSession);
     console.error("Release submission failed:", error);
     throw error;
   }
@@ -338,8 +330,9 @@ export const submitReleaseUpdate = async (
   const token = Cookies.get(config.tokenKey) || "";
   const onProgress = options?.onProgress;
   const uploadSession = createUploadSession();
-  const savedBefore = collectSnapshotStorageKeys(options?.baseline);
 
+  // Never deletes S3 files. After a successful PUT the server removes files the
+  // release no longer uses (reference-checked); a failed PUT leaves everything.
   try {
     const built = await buildCreateReleaseData(formData, token, onProgress, uploadSession);
     const writeSnapshot = draftRequestToWriteSnapshot(built.payload);
@@ -347,7 +340,6 @@ export const submitReleaseUpdate = async (
 
     if (Object.keys(changedFields).length === 0) {
       options?.onMediaUploaded?.(built.formMediaUpdates);
-      await abandonUploadSession(uploadSession, savedBefore);
       onProgress?.({ percent: 100, label: "Complete" });
       return { _id: id, writeSnapshot } as (Release & { pdlSynced?: boolean; pdlMessage?: string }) & {
         writeSnapshot: ReleaseWriteSnapshot;
@@ -357,14 +349,9 @@ export const submitReleaseUpdate = async (
     onProgress?.({ percent: 92, label: "Saving release…" });
     const result = await updateRelease(id, built.payload);
     options?.onMediaUploaded?.(built.formMediaUpdates);
-    await finalizeUploadSession(
-      uploadSession,
-      collectSnapshotStorageKeys(writeSnapshot),
-    );
     onProgress?.({ percent: 100, label: "Complete" });
     return { ...result, writeSnapshot };
   } catch (error: any) {
-    await abandonUploadSession(uploadSession, savedBefore);
     console.error("Release update failed:", error);
     throw error;
   }
