@@ -11,6 +11,8 @@ const API_TO_FORM_FIELD: Record<string, FieldPath<UploadFormData>> = {
   songwriters: 'writers',
 };
 
+const TRACK_AUDIO_FIELD = /^tracks\.\d+\.audioFile$/;
+
 const FIELD_TO_STEP: Record<string, number> = {
   title: 1,
   artistName: 1,
@@ -69,7 +71,10 @@ export function applyUploadApiErrors(
       continue;
     }
 
-    const formField = API_TO_FORM_FIELD[item.field] ?? (item.field as FieldPath<UploadFormData>);
+    // Per-track audio errors (e.g. MEDIA_MISSING) show on the Audio step's field.
+    const formField = TRACK_AUDIO_FIELD.test(item.field)
+      ? 'audioFile'
+      : API_TO_FORM_FIELD[item.field] ?? (item.field as FieldPath<UploadFormData>);
     fieldErrors.push({ field: formField, message: item.message });
     setError(formField, { type: 'server', message: item.message });
   }

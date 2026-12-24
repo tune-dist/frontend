@@ -52,6 +52,7 @@ import { validateCoverArtSize, validateCoverArtDimensions, isExistingUnchangedCo
 import ReviewStep from "@/components/dashboard/upload/review-step";
 import { submitNewRelease, getArtistUsage, getReleases, getRelease, submitReleaseUpdate } from "@/lib/api/releases";
 import { applyFormMediaUpdates } from "@/lib/upload/upload-session";
+import { clearMissingMedia, getMissingMediaFields } from "@/lib/upload/media-missing";
 import { hydrateDraftForm, releaseToWriteSnapshot, type ReleaseWriteSnapshot } from "@/lib/releases";
 import {
   earliestValidReleaseDate,
@@ -1290,6 +1291,12 @@ export default function UploadPage() {
       console.error("Submission error:", error);
       // The plan-inactive modal already explains the block — skip the toast.
       if (!isPlanInactiveError(error)) {
+        // A saved file is gone from storage: drop its key everywhere in the form
+        // first, so the user must pick the file again (a fresh upload).
+        const missingMedia = getMissingMediaFields(error);
+        if (missingMedia.length > 0) {
+          clearMissingMedia(missingMedia, form.getValues, form.setValue);
+        }
         const { fieldErrors, globalErrors, targetStep } = applyUploadApiErrors(
           error,
           form.setError,
