@@ -93,10 +93,10 @@ describe('artist pages', () => {
     }
   });
 
-  it('sitemap keeps every page the static sitemap had, plus artists', () => {
+  it('sitemap keeps every page with content, plus artists', () => {
     const source = read('app/sitemap.ts');
     for (const path of [
-      "'/'", '/academy', '/blogs', '/contact', '/faqs', '/features', '/guides', '/pricing', '/privacy',
+      "'/'", '/blogs', '/contact', '/faqs', '/features', '/pricing', '/privacy',
       '/royalty-splits', '/sell-grow', '/smart-music', '/terms', '/testimonials', '/artists',
     ]) {
       expect(source).toContain(path);

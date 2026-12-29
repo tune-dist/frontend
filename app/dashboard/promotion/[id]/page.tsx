@@ -43,7 +43,6 @@ const PLATFORMS = [
     { id: 'instagram', name: 'Instagram', color: '#E1306C' },
     { id: 'amazon-music', name: 'Amazon Music', color: '#00A8E1' },
     { id: 'jiosaavn', name: 'JioSaavn', color: '#00B8F4' },
-    { id: 'wynk', name: 'Wynk Music', color: '#E11B22' },
 ];
 
 export default function PromotionEditorPage() {

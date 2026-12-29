@@ -5,18 +5,20 @@ import { motion } from 'framer-motion'
 import { Check, ChevronDown, Info, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { getAllPlans, Plan } from '@/lib/api/plans'
+import { getAllPlans } from '@/lib/api/plans'
 import { PlanGstNote } from '@/components/plans/plan-gst-note'
 import {
   formatArtistLimit,
   formatReleaseLimit,
   resolveArtistKeepPercent,
+  resolveEarningsLabel,
   resolvePlanCta,
   resolvePlanPeriodLabel,
   resolvePlanPriceDisplay,
   resolveSupportBadgeLabel,
   sortActivePlans,
 } from '@/lib/plans-display'
+import { toPublicPlan, type PublicPlan } from '@/lib/public-plans'
 
 interface ComparisonRow {
   name: string
@@ -35,7 +37,7 @@ function buildGridStyle(planCount: number, labelWidth: number) {
   }
 }
 
-function collectUniqueFeatures(plans: Plan[]): string[] {
+function collectUniqueFeatures(plans: PublicPlan[]): string[] {
   const seen = new Set<string>()
   const ordered: string[] = []
 
@@ -52,7 +54,7 @@ function collectUniqueFeatures(plans: Plan[]): string[] {
   return ordered
 }
 
-function buildCategories(plans: Plan[]): ComparisonCategory[] {
+function buildCategories(plans: PublicPlan[]): ComparisonCategory[] {
   const categories: ComparisonCategory[] = [
     {
       name: 'CORE LIMITS',
@@ -100,17 +102,19 @@ function buildCategories(plans: Plan[]): ComparisonCategory[] {
   return categories
 }
 
-export default function PricingPlansSection() {
-  const [plans, setPlans] = useState<Plan[]>([])
-  const [loading, setLoading] = useState(true)
+/** Plans come from the server page; the browser only fetches them if the server could not. */
+export default function PricingPlansSection({ initialPlans }: { initialPlans: PublicPlan[] | null }) {
+  const [plans, setPlans] = useState<PublicPlan[]>(initialPlans ?? [])
+  const [loading, setLoading] = useState(!initialPlans)
 
   useEffect(() => {
+    if (initialPlans) return
     let cancelled = false
 
     const fetchPlans = async () => {
       try {
         const data = await getAllPlans()
-        if (!cancelled) setPlans(sortActivePlans(data))
+        if (!cancelled) setPlans(sortActivePlans(data).map(toPublicPlan))
       } catch (error) {
         console.error('Failed to fetch plans:', error)
       } finally {
@@ -122,7 +126,7 @@ export default function PricingPlansSection() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [initialPlans])
 
   const categories = useMemo(() => buildCategories(plans), [plans])
   const gridStyle = useMemo(() => buildGridStyle(plans.length, 240), [plans.length])
@@ -138,12 +142,15 @@ export default function PricingPlansSection() {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 font_heading tracking-tight">
-            Music Distribution Pricing <br />
-            <span className="animated-gradient">₹999/Year with 100% Earnings | Free Starter Plan</span>
+            Music Distribution Pricing:{' '}
+            <span className="animated-gradient">Free Starter Plan, Paid Plans from ₹999/Year</span>
           </h1>
+          <p className="text-base md:text-lg font-medium text-white mb-4">
+            Free Starter: keep 80% of your earnings. Paid plans: keep 100%.
+          </p>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Choose the plan that fits your needs. All plans include global distribution,
-            automated royalty collection, and priority support.
+            CRBT (caller tune) support and automated royalty collection. Support response times vary by plan.
           </p>
         </motion.div>
 
@@ -245,7 +252,7 @@ export default function PricingPlansSection() {
 // ─────────────────────────────────────────────────────────
 // Mobile & Tablet accordion (below lg)
 // ─────────────────────────────────────────────────────────
-function MobilePricingAccordion({ plans, allFeatures }: { plans: Plan[]; allFeatures: string[] }) {
+function MobilePricingAccordion({ plans, allFeatures }: { plans: PublicPlan[]; allFeatures: string[] }) {
   const defaultOpen = plans.findIndex((p) => p.isPopular)
   const [openIndex, setOpenIndex] = useState(defaultOpen >= 0 ? defaultOpen : 0)
   const toggle = (i: number) => setOpenIndex((prev) => (prev === i ? -1 : i))
@@ -310,6 +317,9 @@ function MobilePricingAccordion({ plans, allFeatures }: { plans: Plan[]; allFeat
                     <span className="text-white/40 text-xs">{resolvePlanPeriodLabel(plan)}</span>
                   )}
                 </div>
+                <span className={`text-xs font-semibold mt-1 ${isFullEarnings ? 'text-emerald-400' : 'text-orange-400'}`}>
+                  {resolveEarningsLabel(plan)}
+                </span>
               </div>
 
               {/* Animated chevron */}
@@ -402,13 +412,13 @@ function MobilePricingAccordion({ plans, allFeatures }: { plans: Plan[]; allFeat
   )
 }
 
-function PlanHeaderCell({ plan }: { plan: Plan }) {
+function PlanHeaderCell({ plan }: { plan: PublicPlan }) {
   const cta = resolvePlanCta(plan)
   const periodLabel = resolvePlanPeriodLabel(plan)
 
   return (
     <div
-      className={`p-5 md:p-6 flex flex-col items-center text-center relative min-h-[260px] ${plan.isPopular ? 'bg-violet-500/[0.06]' : ''}`}
+      className={`p-5 md:p-6 lg:px-3 xl:px-6 flex flex-col items-center text-center relative min-h-[260px] ${plan.isPopular ? 'bg-violet-500/[0.06]' : ''}`}
     >
       {plan.isPopular && (
         <>
@@ -439,7 +449,7 @@ function PlanHeaderCell({ plan }: { plan: Plan }) {
       <Link href={cta.href} className="w-full mt-auto">
         <Button
           variant={plan.isPopular ? 'default' : 'outline'}
-          className={`w-full h-9 md:h-10 text-xs md:text-sm rounded-xl font-semibold transition-all duration-300 ${plan.isPopular
+          className={`w-full h-9 md:h-10 lg:px-2 xl:px-4 text-xs md:text-sm lg:text-xs xl:text-sm whitespace-nowrap rounded-xl font-semibold transition-all duration-300 ${plan.isPopular
               ? 'animated-gradient-bg border-0 text-white shadow-[0_0_16px_rgba(132,0,215,0.25)]'
               : 'hover:bg-white border-white/10 hover:text-black'
             }`}

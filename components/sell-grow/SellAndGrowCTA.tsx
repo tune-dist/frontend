@@ -45,7 +45,7 @@ export default function SellAndGrowCTA() {
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-violet-500 fill-violet-400/20" />
-            <span className="text-sm font-medium text-white">100% Payout</span>
+            <span className="text-sm font-medium text-white">100% Payout on Paid Plans</span>
           </div>
         </div>
 

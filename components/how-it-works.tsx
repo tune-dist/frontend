@@ -17,7 +17,7 @@ const steps = [
     icon: Music,
     title: 'Choose Your Platforms',
     description:
-      'Select from 100+ streaming platforms where you want your music distributed. Set release dates and territories.',
+      'Select from 150+ streaming platforms where you want your music distributed. Set release dates and territories.',
   },
   {
     number: '03',

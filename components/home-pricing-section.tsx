@@ -6,54 +6,17 @@ import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
-import { getAllPlans, Plan } from '@/lib/api/plans'
-import {
-  resolveEarningsBadgeClass,
-  resolveEarningsLabel,
-  resolvePlanCta,
-  resolvePlanLimitsSummary,
-  resolvePlanPeriodLabel,
-  resolvePlanPriceDisplay,
-  resolveSupportBadgeLabel,
-  sortActivePlans,
-} from '@/lib/plans-display'
+import { getAllPlans } from '@/lib/api/plans'
+import { sortActivePlans } from '@/lib/plans-display'
+import { mapPlanToCard, type PricingCardPlan } from '@/lib/public-plans'
 
-type PricingCardPlan = {
-  key: string
-  name: string
-  price: string
-  period: string
-  details: string
-  earnings: string
-  earningsColor: string
-  support: string
-  isPopular?: boolean
-  buttonText: string
-}
-
-function mapPlanToCard(plan: Plan): PricingCardPlan {
-  const periodLabel = resolvePlanPeriodLabel(plan)
-  const cta = resolvePlanCta(plan)
-
-  return {
-    key: plan.key,
-    name: plan.title,
-    price: resolvePlanPriceDisplay(plan),
-    period: periodLabel || '/yr',
-    details: resolvePlanLimitsSummary(plan),
-    earnings: resolveEarningsLabel(plan),
-    earningsColor: resolveEarningsBadgeClass(plan),
-    support: resolveSupportBadgeLabel(plan),
-    isPopular: plan.isPopular,
-    buttonText: cta.label,
-  }
-}
-
-export default function HomePricingSection() {
-  const [plans, setPlans] = useState<PricingCardPlan[]>([])
-  const [loading, setLoading] = useState(true)
+/** Plans come from the server page; the browser only fetches them if the server could not. */
+export default function HomePricingSection({ initialPlans }: { initialPlans: PricingCardPlan[] | null }) {
+  const [plans, setPlans] = useState<PricingCardPlan[]>(initialPlans ?? [])
+  const [loading, setLoading] = useState(!initialPlans)
 
   useEffect(() => {
+    if (initialPlans) return
     let cancelled = false
 
     const fetchPlans = async () => {
@@ -71,7 +34,7 @@ export default function HomePricingSection() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [initialPlans])
 
   return (
     <section id="pricing" className="py-14 md:py-24 bg-background relative overflow-hidden">
@@ -163,7 +126,7 @@ function PricingCardItem({ plan, index }: { plan: PricingCardPlan; index: number
         </CardContent>
 
         <CardFooter className="pt-6">
-          <Link href="/pricing" className="w-full">
+          <Link href={plan.href} className="w-full">
             <Button
               variant={plan.isPopular ? 'default' : 'outline'}
               className={`w-full rounded-xl text-sm font-bold h-12 transition-all duration-300 ${

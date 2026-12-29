@@ -186,7 +186,7 @@ const PERIOD_PLURAL: Record<string, string> = {
 // was later changed to monthly. Falls back to the legacy display `period`
 // only when billingPeriod is absent (pre-migration plans). Returns null when
 // neither is available so the caller can skip rendering the line.
-export function derivePeriodLabel(plan: Plan): string | null {
+export function derivePeriodLabel(plan: Pick<Plan, 'billingPeriod' | 'interval' | 'period'>): string | null {
   if (plan.billingPeriod) {
     const interval = plan.interval ?? 1;
     if (interval === 1) return PERIOD_SHORT[plan.billingPeriod] ?? `/${plan.billingPeriod}`;

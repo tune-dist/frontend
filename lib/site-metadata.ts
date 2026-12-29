@@ -36,6 +36,9 @@ export const DEFAULT_SITE_METADATA = {
     'Kratolib empowers independent artists to release their music to Spotify, Apple Music, YouTube, JioSaavn, and 150+ platforms — all from one dashboard.',
 } as const
 
+/** For pages with nothing to read yet: keep them out of search, still follow their links. */
+export const NOINDEX_ROBOTS = { index: false, follow: true } as const
+
 /**
  * Page metadata. Pass the page's own path for a self-referencing canonical and
  * og:url; without a path (e.g. a "not found" page) neither is set.

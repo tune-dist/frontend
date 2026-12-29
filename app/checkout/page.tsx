@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Loader2, CreditCard, CheckCircle, XCircle } from 'lucide-react'
 import { getPlanByKey, Plan } from '@/lib/api/plans'
+import { resolvePlanPriceDisplay } from '@/lib/plans-display'
 import { PlanGstNote } from '@/components/plans/plan-gst-note'
 import { BillingTypeToggle } from '@/components/plans/billing-type-toggle'
 import { useRazorpay } from '@/hooks/useRazorpay'
@@ -131,7 +132,7 @@ function CheckoutContent() {
                         <div className="bg-muted/50 rounded-lg p-4">
                             <div className="flex justify-between items-center mb-2">
                                 <span className="font-semibold">{plan.title}</span>
-                                <span className="text-xl font-bold">{plan.priceDisplay}</span>
+                                <span className="text-xl font-bold">{resolvePlanPriceDisplay(plan)}</span>
                             </div>
                             <PlanGstNote plan={plan} showTotal className="mb-2" />
                             <p className="text-sm text-muted-foreground">{plan.description}</p>
