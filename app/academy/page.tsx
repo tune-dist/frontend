@@ -1,12 +1,16 @@
 import MarketingComingSoonPage from '@/components/marketing-coming-soon-page'
-import { createPageMetadata } from '@/lib/site-metadata'
+import { createPageMetadata, NOINDEX_ROBOTS } from '@/lib/site-metadata'
 import { SECTION_METADATA } from '@/lib/section-metadata'
 
-export const metadata = createPageMetadata(
-  SECTION_METADATA.academy.title,
-  SECTION_METADATA.academy.description,
-  '/academy',
-)
+// Coming Soon page: when it has real content, remove `robots` and add it to app/sitemap.ts.
+export const metadata = {
+  ...createPageMetadata(
+    SECTION_METADATA.academy.title,
+    SECTION_METADATA.academy.description,
+    '/academy',
+  ),
+  robots: NOINDEX_ROBOTS,
+}
 
 export default function AcademyPage() {
   return (

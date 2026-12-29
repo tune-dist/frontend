@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 const leftFeatures = [
   { label: "No Annual Limits", desc: "Scale without boundaries." },
   { label: "No Transaction Minimums", desc: "Every cent counts." },
-  { label: "No Transaction Charges", desc: "Keep 100% of your splits." },
+  { label: "No Transaction Charges", desc: "Keep 100% of your splits on paid plans." },
   { label: "100% Accuracy Commitment", desc: "Surgical precision." },
 ];
 

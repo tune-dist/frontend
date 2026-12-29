@@ -5,8 +5,8 @@ import Contact from '@/components/contact'
 import { createPageMetadata } from '@/lib/site-metadata'
 
 export const metadata = createPageMetadata(
-  'Contact KratoLib | 24/7 Music Distribution Support | Help',
-  'Get in touch with KratoLib support team. 24/7 help for music distribution, pricing, technical issues. Email: info@kratolib.com | Phone: 02717448117',
+  'Contact KratoLib | Music Distribution Support',
+  'Contact the KratoLib team for help with music distribution, plans, royalties and label partnerships.',
   '/contact',
 )
 

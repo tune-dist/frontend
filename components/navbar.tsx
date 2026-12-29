@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,9 @@ export default function Navbar() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [activeMobileDropdown, setActiveMobileDropdown] = useState<string | null>(null);
   const pathname = usePathname();
+  const desktopNavRef = useRef<HTMLDivElement>(null);
+  // A click on a menu the mouse already opened keeps it open instead of closing it.
+  const openedByHover = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,12 +35,41 @@ export default function Navbar() {
     return () => { document.body.style.overflow = ""; };
   }, [isMobileMenuOpen]);
 
+  // Escape closes the open menu; a press outside closes the desktop dropdown.
+  useEffect(() => {
+    if (!activeDropdown && !isMobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (activeDropdown) {
+        const openMenu = desktopNavRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]');
+        // Return focus to the button only if it was inside this menu.
+        if (openMenu?.parentElement?.contains(document.activeElement)) openMenu.focus();
+      }
+      setActiveDropdown(null);
+      setIsMobileMenuOpen(false);
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!desktopNavRef.current?.contains(event.target as Node)) setActiveDropdown(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [activeDropdown, isMobileMenuOpen]);
+
+  const toggleDropdown = (name: string) => {
+    const keepOpen = activeDropdown !== name || openedByHover.current;
+    openedByHover.current = false;
+    setActiveDropdown(keepOpen ? name : null);
+  };
+
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Features", href: "/features" },
     {
       name: "Distribution",
-      href: "#",
       dropdown: [
         { name: "Smart Music", href: "/smart-music" },
         { name: "Royalty Splits", href: "/royalty-splits" },
@@ -46,7 +78,6 @@ export default function Navbar() {
     },
     {
       name: "Resources",
-      href: "#",
       dropdown: [
         { name: "Testimonials", href: "/testimonials" },
         { name: "Blogs", href: "/blogs" },
@@ -76,35 +107,60 @@ export default function Navbar() {
             </div>
 
             {/* Desktop Navigation - Centered */}
-            <div className="hidden md:flex md:items-center md:justify-center md:space-x-8 flex-1">
+            <div ref={desktopNavRef} className="hidden md:flex md:items-center md:justify-center md:space-x-8 flex-1">
               {navLinks.map((link) => (
                 <div
                   key={link.name}
                   className="relative"
-                  onMouseEnter={() => link.dropdown && setActiveDropdown(link.name)}
-                  onMouseLeave={() => link.dropdown && setActiveDropdown(null)}
+                  onPointerEnter={(event) => {
+                    if (!link.dropdown || event.pointerType !== "mouse" || activeDropdown === link.name) return;
+                    openedByHover.current = true;
+                    setActiveDropdown(link.name);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (link.dropdown && event.pointerType === "mouse") setActiveDropdown(null);
+                  }}
+                  onBlur={(event) => {
+                    if (link.dropdown && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                      setActiveDropdown(null);
+                    }
+                  }}
                 >
-                  <Link
-                    href={link.href}
-                    className={`${pathname === link.href ||
-                      (link.dropdown && link.dropdown.some((sub) => sub.href === pathname))
-                      ? "text-violet-500"
-                      : "text-white"
-                      } hover:text-violet-500 transition-colors duration-200 flex items-center gap-1 py-4`}
-                  >
-                    {link.name}
-                    {link.dropdown && (
+                  {link.dropdown ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleDropdown(link.name)}
+                      aria-expanded={activeDropdown === link.name}
+                      aria-controls={`nav-menu-${link.name.toLowerCase()}`}
+                      className={`${link.dropdown.some((sub) => sub.href === pathname)
+                        ? "text-violet-500"
+                        : "text-white"
+                        } hover:text-violet-500 transition-colors duration-200 flex items-center gap-1 py-4`}
+                    >
+                      {link.name}
                       <ChevronDown
+                        aria-hidden="true"
                         className={`h-4 w-4 transition-transform duration-200 ${activeDropdown === link.name ? "rotate-180" : ""
                           }`}
                       />
-                    )}
-                  </Link>
+                    </button>
+                  ) : (
+                    <Link
+                      href={link.href}
+                      className={`${pathname === link.href
+                        ? "text-violet-500"
+                        : "text-white"
+                        } hover:text-violet-500 transition-colors duration-200 flex items-center gap-1 py-4`}
+                    >
+                      {link.name}
+                    </Link>
+                  )}
 
                   {link.dropdown && (
                     <AnimatePresence>
                       {activeDropdown === link.name && (
                         <motion.div
+                          id={`nav-menu-${link.name.toLowerCase()}`}
                           initial={{ opacity: 0, y: 10, x: "-50%" }}
                           animate={{ opacity: 1, y: 0, x: "-50%" }}
                           exit={{ opacity: 0, y: 10, x: "-50%" }}
@@ -116,6 +172,7 @@ export default function Navbar() {
                               <Link
                                 key={subItem.name}
                                 href={subItem.href}
+                                onClick={() => setActiveDropdown(null)}
                                 className={`block p-3 rounded-lg hover:bg-white/5 transition-colors group ${pathname === subItem.href ? "bg-white/5" : ""
                                   }`}
                               >
@@ -157,6 +214,7 @@ export default function Navbar() {
               className="md:hidden p-2 rounded-md text-foreground hover:bg-accent"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open menu"
+              aria-expanded={isMobileMenuOpen}
             >
               <Menu size={24} className="text-white" />
             </button>
@@ -209,6 +267,9 @@ export default function Navbar() {
                     {link.dropdown ? (
                       <div>
                         <button
+                          type="button"
+                          aria-expanded={activeMobileDropdown === link.name}
+                          aria-controls={`mobile-nav-menu-${link.name.toLowerCase()}`}
                           onClick={() => setActiveMobileDropdown(activeMobileDropdown === link.name ? null : link.name)}
                           className={`flex items-center justify-between w-full px-3 py-3 rounded-lg text-sm font-medium transition-colors ${link.dropdown.some((sub) => sub.href === pathname)
                             ? "text-violet-400 bg-violet-500/10"
@@ -217,6 +278,7 @@ export default function Navbar() {
                         >
                           {link.name}
                           <ChevronDown
+                            aria-hidden="true"
                             className={`h-4 w-4 transition-transform duration-200 ${activeMobileDropdown === link.name ? "rotate-180" : ""
                               }`}
                           />
@@ -224,6 +286,7 @@ export default function Navbar() {
                         <AnimatePresence>
                           {activeMobileDropdown === link.name && (
                             <motion.div
+                              id={`mobile-nav-menu-${link.name.toLowerCase()}`}
                               initial={{ height: 0, opacity: 0 }}
                               animate={{ height: "auto", opacity: 1 }}
                               exit={{ height: 0, opacity: 0 }}

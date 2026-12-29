@@ -1,19 +1,20 @@
 import type { MetadataRoute } from 'next';
 import { siteUrl } from '@/lib/site-metadata';
 import { fetchArtistSitemap } from '@/lib/api/fetch-artists.server';
+import { hasPublishedBlogs } from '@/lib/api/fetch-blogs.server';
 
 type Entry = MetadataRoute.Sitemap[number];
 
-/** Marketing pages (formerly public/sitemap.xml). */
+/**
+ * Marketing pages (formerly public/sitemap.xml). Academy and Guides are left out
+ * while they are "Coming Soon"; /blogs is added below once it has a post.
+ */
 const STATIC_PAGES: Array<[path: string, changeFrequency: Entry['changeFrequency'], priority: number]> = [
   ['/', 'weekly', 1.0],
-  ['/academy', 'monthly', 0.8],
   ['/artists', 'weekly', 0.8],
-  ['/blogs', 'weekly', 0.8],
   ['/contact', 'monthly', 0.6],
   ['/faqs', 'monthly', 0.6],
   ['/features', 'monthly', 0.7],
-  ['/guides', 'monthly', 0.8],
   ['/pricing', 'monthly', 0.9],
   ['/privacy', 'yearly', 0.4],
   ['/royalty-splits', 'monthly', 0.7],
@@ -34,6 +35,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency,
     priority,
   }));
+
+  if (await hasPublishedBlogs(3600)) {
+    pages.push({
+      url: siteUrl('/blogs'),
+      lastModified: STATIC_LAST_MODIFIED,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    });
+  }
 
   // Only published, non-thin artist pages (the backend filters them).
   const artists = await fetchArtistSitemap();

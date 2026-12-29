@@ -12,6 +12,7 @@ import styles from '@/components/artists/artists.module.css';
 import { fetchArtist } from '@/lib/api/fetch-artists.server';
 import type { ArtistDetail, ArtistLink } from '@/lib/artists/types';
 import { compactNumber, humanList, jsonLd, roleLine } from '@/lib/artists/presentation';
+import { organizationSchema } from '@/lib/organization-schema';
 import { OG_IMAGE, SITE_URL } from '@/lib/site-metadata';
 
 export const revalidate = 3600;
@@ -76,7 +77,7 @@ function structuredData(artist: ArtistDetail) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'KratoLib', url: SITE_URL, logo: `${SITE_URL}/logo.png` },
+      organizationSchema(),
       {
         '@type': 'ProfilePage',
         '@id': url,

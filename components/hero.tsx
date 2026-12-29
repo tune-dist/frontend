@@ -152,12 +152,14 @@ export default function Hero() {
             transition={{ duration: 0.6 }}
           >
             <h1 className="text-3xl sm:text-3xl md:text-6xl lg:text-[50px] font-bold mb-6 leading-tight font_heading">
-              <span className="block ">Distribute Your Music to  </span>
-              <span className="mt-2 animated-gradient">150+ Platforms</span> & <span className=" animated-gradient">Keep 100% Earnings</span> {' '}
-              <span className="mt-2">
-                | Free for Indian Artists
-              </span>
+              Free Music Distribution to{' '}
+              <span className="animated-gradient">150+ Platforms</span>{' '}
+              for Independent Artists
             </h1>
+
+            <p className="text-base md:text-lg font-medium text-white mb-4 max-w-xl">
+              Free Starter: keep 80% of your earnings. Paid plans: keep 100%.
+            </p>
 
             <motion.p
               className="text-base sm:text-base md:text-lg text-muted-foreground mb-8 max-w-xl leading-relaxed"

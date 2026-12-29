@@ -9,8 +9,9 @@ import Contact from '@/components/contact'
 import FaqSection from '@/components/faq-section'
 import Footer from '@/components/footer'
 import HomeAuthRedirect from '@/components/home-auth-redirect'
+import type { PricingCardPlan } from '@/lib/public-plans'
 
-export default function HomePage() {
+export default function HomePage({ pricingCards }: { pricingCards: PricingCardPlan[] | null }) {
   return (
     <main className="min-h-screen">
       <HomeAuthRedirect />
@@ -19,10 +20,10 @@ export default function HomePage() {
       <Features />
       <HowItWorks />
       <Testimonials />
-      <HomePricingSection />
+      <HomePricingSection initialPlans={pricingCards} />
       <FaqSection />
       <Suspense fallback={<div className="min-h-[600px] w-full" />}>
-        <Contact />
+        <Contact headingLevel="h2" />
       </Suspense>
       <Footer />
     </main>

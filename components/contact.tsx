@@ -17,27 +17,14 @@ import {
     Send,
     Loader2,
     MessageSquare,
-    Instagram,
-    Youtube,
-    Linkedin,
     MapPin,
     Phone
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '@/lib/get-error-message'
+import { socialLinks } from '@/components/social-icons'
 import { sendContactMessage } from '@/lib/api/contact'
 
-const SpotifyIcon = ({ className }: { className?: string }) => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.503 17.306c-.22.36-.68.473-1.04.253-2.884-1.763-6.512-2.162-10.785-1.183-.41.094-.823-.16-.917-.57-.094-.41.16-.823.57-.917 4.675-1.07 8.683-.62 11.92 1.36.36.22.473.68.252 1.04zm1.47-3.26c-.276.45-.86.593-1.31.317-3.298-2.028-8.326-2.617-12.23-1.433-.51.155-1.04-.138-1.194-.648-.154-.51.138-1.04.648-1.194 4.453-1.353 10.003-.703 13.77 1.614.45.276.593.86.316 1.31zm.126-3.415c-3.955-2.348-10.48-2.564-14.26-1.417-.607.184-1.25-.16-1.435-.767-.184-.607.16-1.25.767-1.435 4.34-1.318 11.536-1.066 16.085 1.633.546.324.726 1.03.402 1.576-.324.546-1.03.726-1.576.41z" />
-    </svg>
-)
-
-const XIcon = ({ className }: { className?: string }) => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-        <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.49h2.039L6.486 3.24H4.298l13.311 17.403z" />
-    </svg>
-)
 const contactInfo = [
     {
         icon: Mail,
@@ -59,15 +46,8 @@ const contactInfo = [
     },
 ]
 
-const socialLinks = [
-    { icon: Youtube, label: 'YouTube', href: 'https://youtube.com/@kratolib', color: 'hover:text-red-500' },
-    { icon: Instagram, label: 'Instagram', href: 'https://instagram.com/kratolib', color: 'hover:text-pink-500' },
-    { icon: SpotifyIcon, label: 'Spotify', href: 'https://open.spotify.com', color: 'hover:text-green-500' },
-    { icon: Linkedin, label: 'LinkedIn', href: '#', color: 'hover:text-blue-600' },
-    { icon: XIcon, label: 'X (Twitter)', href: '#', color: 'hover:text-foreground' },
-]
-
-export default function Contact() {
+/** The heading is an h1 on /contact; pages that already have an h1 pass "h2". */
+export default function Contact({ headingLevel: Heading = 'h1' }: { headingLevel?: 'h1' | 'h2' }) {
     const searchParams = useSearchParams()
     const planFromUrl = searchParams.get('plan')
     const [isLoading, setIsLoading] = useState(false)
@@ -79,12 +59,13 @@ export default function Contact() {
         plan: '',
     })
 
-    // Auto-fill plan from URL
+    // Auto-fill plan and subject from URL (e.g. the Enterprise "Contact sales" button)
     useEffect(() => {
         if (planFromUrl) {
             setFormData(prev => ({
                 ...prev,
-                plan: planFromUrl
+                plan: planFromUrl,
+                subject: prev.subject || `${planFromUrl} plan enquiry`,
             }))
         }
     }, [planFromUrl])
@@ -142,10 +123,10 @@ export default function Contact() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
                 >
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 font_heading">
+                    <Heading className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 font_heading">
                         Contact KratoLib{' '}<br />
-                        <span className="animated-gradient">24/7 Support for Music Distribution Questions</span>
-                    </h1>
+                        <span className="animated-gradient">Support for Music Distribution Questions</span>
+                    </Heading>
                     <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
                         Have questions about distributing your music? We're here to help you every step of the way.
                     </p>

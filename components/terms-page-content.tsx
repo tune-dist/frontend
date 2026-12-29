@@ -38,7 +38,7 @@ export default function TermsContent() {
           </h2>
           <p className="text-base leading-relaxed mb-4">KratoLib provides an online platform for independent artists and music labels to distribute their music to Digital Service Providers (DSPs) worldwide. Our services include, but are not limited to:</p>
           <ul className="text-base leading-relaxed mb-4 space-y-2 list-disc list-inside">
-            <li>Distribution of audio content to DSPs including Spotify, Apple Music, Amazon Music, YouTube Music, JioSaavn, Gaana, Wynk Music, Hungama, and other platforms</li>
+            <li>Distribution of audio content to DSPs including Spotify, Apple Music, Amazon Music, YouTube Music, JioSaavn, Gaana, Hungama, and other platforms</li>
             <li>Collection and disbursement of streaming and download royalties on your behalf</li>
             <li>Generation of real-time streaming analytics and revenue reports</li>
             <li>ISRC code registration and UPC barcode generation</li>

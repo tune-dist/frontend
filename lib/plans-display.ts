@@ -13,7 +13,7 @@ export function formatPlanDisplayName(plan?: string | null): string {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export function resolvePlanPriceDisplay(plan: Plan): string {
+export function resolvePlanPriceDisplay(plan: Pick<Plan, 'priceDisplay' | 'pricePerYear' | 'currency'>): string {
   const raw = plan.priceDisplay?.trim();
   const isCustomLabel = raw?.toLowerCase() === 'custom';
   // Stale "Custom" label should not override a real paid price from admin.
@@ -25,7 +25,7 @@ export function resolvePlanPriceDisplay(plan: Plan): string {
 }
 
 /** Unpaid custom-quote plans (contact sales). Paid Enterprise is a normal plan. */
-export function isCustomPricingPlan(plan: Plan): boolean {
+export function isCustomPricingPlan(plan: Pick<Plan, 'key' | 'priceDisplay' | 'pricePerYear'>): boolean {
   if (plan.pricePerYear > 0) return false;
   return (
     plan.priceDisplay?.trim().toLowerCase() === 'custom' ||
@@ -34,15 +34,15 @@ export function isCustomPricingPlan(plan: Plan): boolean {
 }
 
 /** Contact-sales UX — only when Enterprise/custom is still unpaid. */
-export function isEnterprisePlan(plan: Plan): boolean {
+export function isEnterprisePlan(plan: Pick<Plan, 'key' | 'priceDisplay' | 'pricePerYear'>): boolean {
   return isCustomPricingPlan(plan);
 }
 
-export function resolveArtistKeepPercent(plan: Plan): number {
+export function resolveArtistKeepPercent(plan: Pick<Plan, 'royaltyPercent'>): number {
   return Math.max(0, Math.min(100, 100 - (plan.royaltyPercent ?? 0)));
 }
 
-export function resolveEarningsLabel(plan: Plan): string {
+export function resolveEarningsLabel(plan: Pick<Plan, 'royaltyPercent'>): string {
   return `Keep ${resolveArtistKeepPercent(plan)}% of earnings`;
 }
 
@@ -53,13 +53,14 @@ export function resolveEarningsBadgeClass(plan: Plan): string {
     : 'bg-orange-500/10 text-orange-600 border-orange-200/50';
 }
 
-export function resolvePlanCta(plan: Plan): { label: string; href: string } {
+export function resolvePlanCta(plan: Pick<Plan, 'key' | 'title' | 'ctaLabel' | 'priceDisplay' | 'pricePerYear'>): { label: string; href: string } {
   const contactHref = `/contact?plan=${encodeURIComponent(plan.title)}`;
 
   if (plan.ctaLabel?.trim()) {
     const label = plan.ctaLabel.trim();
     const contactLike = /contact\s*(us|sales)?/i.test(label);
-    if (isEnterprisePlan(plan) || (contactLike && plan.pricePerYear <= 0)) {
+    // A "Contact sales" button always opens the contact page, even when the plan has a price.
+    if (isEnterprisePlan(plan) || contactLike) {
       return { label, href: contactHref };
     }
     return { label, href: `/auth?plan=${encodeURIComponent(plan.key)}` };
@@ -105,7 +106,7 @@ export function resolvePlanLimitsSummary(plan: Plan): string {
   return `${artistLabel} · ${releaseLabel}`;
 }
 
-export function resolveSupportBadgeLabel(plan: Plan): string {
+export function resolveSupportBadgeLabel(plan: Pick<Plan, 'supportResponse'>): string {
   const raw = plan.supportResponse?.trim();
   if (!raw) return 'Standard support';
   if (/support/i.test(raw)) return raw;
@@ -115,7 +116,7 @@ export function resolveSupportBadgeLabel(plan: Plan): string {
   return `Support within ${raw}`;
 }
 
-export function resolvePlanPeriodLabel(plan: Plan): string | null {
+export function resolvePlanPeriodLabel(plan: Pick<Plan, 'pricePerYear' | 'billingPeriod' | 'interval' | 'period'>): string | null {
   const label = derivePeriodLabel(plan)?.trim();
   if (!label || /^pricing$/i.test(label)) {
     return plan.pricePerYear > 0 ? '/yr' : null;

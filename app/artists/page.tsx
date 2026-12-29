@@ -7,6 +7,7 @@ import { ArtistGrid, ArtistSearch } from '@/components/artists/artist-directory'
 import styles from '@/components/artists/artists.module.css';
 import { fetchArtistDirectory } from '@/lib/api/fetch-artists.server';
 import { jsonLd } from '@/lib/artists/presentation';
+import { organizationSchema } from '@/lib/organization-schema';
 import { createPageMetadata, SITE_URL } from '@/lib/site-metadata';
 
 export const revalidate = 3600;
@@ -39,7 +40,7 @@ export default async function ArtistsPage() {
   const structured = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'KratoLib', url: SITE_URL, logo: `${SITE_URL}/logo.png` },
+      organizationSchema(),
       {
         '@type': 'CollectionPage',
         '@id': `${SITE_URL}/artists`,
